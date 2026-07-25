@@ -13,6 +13,7 @@ const cookieParser = require("cookie-parser");
 
 const riderRoutes = require("./routes/riderRoutes");
 const driverRoutes = require("./routes/driverRoutes");
+const rideRoutes = require("./routes/rideRoutes");
 
 const app = express();
 
@@ -60,6 +61,7 @@ app.get("/", (req, res) => {
 
 app.use("/api/rider", riderRoutes);
 app.use("/api/driver", driverRoutes);
+app.use("/api/ride", rideRoutes);
 
 // Undefined Routes
 app.all(/(.*)/, (req, res, next) => {

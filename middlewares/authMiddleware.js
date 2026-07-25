@@ -73,7 +73,12 @@ exports.restrictTo = (...roles) => {
   };
 };
 
-exports.logout = (req, res) => {
+exports.logout = CatchAsync(async (req, res, next) => {
+  if (req.user) {
+    req.user.fcmToken = null;
+    await req.user.save({ validateBeforeSave: false });
+  }
+
   res.cookie("jwt", "loggedOut", {
     expires: new Date(Date.now() + 10 * 1000),
     httpOnly: true,
@@ -84,4 +89,4 @@ exports.logout = (req, res) => {
     message: "Logged out successfully",
     data: null,
   });
-};
+});
