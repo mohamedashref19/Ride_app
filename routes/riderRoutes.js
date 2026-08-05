@@ -7,9 +7,8 @@ const router = express.Router();
 router.post("/register", riderAuth.registerRider);
 router.post("/login", riderAuth.loginRider);
 
-router.get("/logout", authMiddleware.logout);
-
 router.use(authMiddleware.protect);
+router.get("/logout", authMiddleware.logout);
 
 // router.get('/my-profile', riderController.getProfile);
 

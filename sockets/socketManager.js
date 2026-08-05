@@ -32,18 +32,39 @@ module.exports = (io) => {
       }
     });
 
-    socket.on("make_bid", (data) => {
+    socket.on("make_bid", async (data) => {
       // { rideId, driverId, riderId, bidPrice, driverDetails }
-      console.log(
-        `Driver ${data.driverId} made a bid of ${data.bidPrice} for ride ${data.rideId}`,
-      );
+      try {
+        const ride = await Ride.findById(data.rideId);
 
-      io.to(data.riderId).emit("new_bid", {
-        rideId: data.rideId,
-        driverId: data.driverId,
-        bidPrice: data.bidPrice,
-        driverDetails: data.driverDetails,
-      });
+        if (!ride) {
+          return socket.emit("error", { message: "The trip does not exist." });
+        }
+
+        const MIN_PRICE = Math.max(20, ride.estimatedPrice);
+
+        if (data.bidPrice < MIN_PRICE) {
+          return socket.emit("bid_rejected", {
+            message: `Sorry, we cannot offer less than the minimum price (${MIN_PRICE} EGP)`,
+          });
+        }
+
+        console.log(
+          `Driver ${data.driverId} made a bid of ${data.bidPrice} for ride ${data.rideId}`,
+        );
+
+        io.to(data.riderId).emit("new_bid", {
+          rideId: data.rideId,
+          driverId: data.driverId,
+          bidPrice: data.bidPrice,
+          driverDetails: data.driverDetails,
+        });
+      } catch (error) {
+        console.error("Error in make_bid:", error);
+        socket.emit("error", {
+          message: "An error occurred during the presentation.",
+        });
+      }
     });
 
     socket.on("accept_bid", async (data) => {

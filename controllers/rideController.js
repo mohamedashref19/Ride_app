@@ -32,11 +32,16 @@ exports.estimateRide = CatchAsync(async (req, res, next) => {
     dropoffLat,
     dropoffLng,
   );
-  // Default pricing: 10 pounds starting meter + 5 pounds per kilometer (you can adjust it later)
 
-  const baseFare = 10.0;
-  const perKmRate = 5.0;
-  let estimatedPrice = baseFare + distanceKm * perKmRate;
+  // إعدادات التسعير
+  const baseFare = 10.0; // فتحة العداد
+  const perKmRate = 5.0; // سعر الكيلومتر
+  const minFare = 20.0; // 👈 الحد الأدنى لتكلفة أي رحلة
+
+  let calculatedPrice = baseFare + distanceKm * perKmRate;
+
+  // 👈 تطبيق الحد الأدنى (لو السعر المحسوب أقل من 20، هيرجع 20)
+  let estimatedPrice = Math.max(minFare, calculatedPrice);
 
   const roundedDistance = Math.round(distanceKm * 100) / 100;
   const roundedPrice = Math.round(estimatedPrice * 100) / 100;
@@ -51,20 +56,50 @@ exports.estimateRide = CatchAsync(async (req, res, next) => {
 });
 
 exports.requestRide = CatchAsync(async (req, res, next) => {
-  const { pickup, dropoff, estimatedPrice, distanceKm } = req.body;
+  // 🛡️ شلنا الـ estimatedPrice و distanceKm من الـ body عشان هنحسبهم في الباك إند للأمان
+  const { pickup, dropoff } = req.body;
 
-  if (!pickup || !dropoff || !estimatedPrice) {
+  if (
+    !pickup ||
+    !dropoff ||
+    !pickup.lat ||
+    !pickup.lng ||
+    !dropoff.lat ||
+    !dropoff.lng
+  ) {
     return next(
-      new AppError("Please provide pickup, dropoff, and estimatedPrice.", 400),
+      new AppError(
+        "Please provide valid pickup and dropoff objects with coordinates.",
+        400,
+      ),
     );
   }
 
+  // 1. إعادة حساب المسافة والسعر في السيرفر (Secure Calculation)
+  const distanceKm = calculateDistance(
+    pickup.lat,
+    pickup.lng,
+    dropoff.lat,
+    dropoff.lng,
+  );
+
+  const baseFare = 10.0;
+  const perKmRate = 5.0;
+  const minFare = 20.0;
+
+  let calculatedPrice = baseFare + distanceKm * perKmRate;
+  let estimatedPrice = Math.max(minFare, calculatedPrice);
+
+  const roundedDistance = Math.round(distanceKm * 100) / 100;
+  const roundedPrice = Math.round(estimatedPrice * 100) / 100;
+
+  // 2. إنشاء الرحلة بالبيانات الموثوقة من السيرفر
   const newRide = await Ride.create({
-    rider: req.user.id,
+    rider: req.user._id, // id ولا _id
     pickup,
     dropoff,
-    estimatedPrice,
-    distanceKm,
+    estimatedPrice: roundedPrice,
+    distanceKm: roundedDistance,
   });
 
   res.status(201).json({

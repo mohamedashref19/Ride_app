@@ -12,7 +12,15 @@ const riderSchema = new mongoose.Schema(
     phone: { type: String, required: true, unique: true },
     password: { type: String, required: true, select: false },
     fcmToken: { type: String, default: null },
-    averageRating: { type: Number, default: 5.0 },
+    // averageRating: { type: Number, default: 5.0 },
+    rating: {
+      type: Number,
+      default: 4.5,
+    },
+    ratingsCount: {
+      type: Number,
+      default: 1,
+    },
   },
   { timestamps: true },
 );

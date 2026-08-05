@@ -22,7 +22,15 @@ const driverSchema = new mongoose.Schema(
       model: String,
       plateNumber: String,
     },
-    averageRating: { type: Number, default: 5.0 },
+    // averageRating: { type: Number, default: 5.0 },
+    rating: {
+      type: Number,
+      default: 4.5,
+    },
+    ratingsCount: {
+      type: Number,
+      default: 1,
+    },
   },
   { timestamps: true },
 );

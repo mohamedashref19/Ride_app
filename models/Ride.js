@@ -38,7 +38,24 @@ const rideSchema = new mongoose.Schema(
       ],
       default: "requested",
     },
+    driverRating: {
+      type: Number,
+      min: 1,
+      max: 5,
+      default: null,
+    },
+    riderRating: {
+      type: Number,
+      min: 1,
+      max: 5,
+      default: null,
+    },
     cancelReason: { type: String, default: null },
+    cancelledBy: {
+      type: String,
+      enum: ["rider", "driver"],
+      default: null,
+    },
   },
   { timestamps: true },
 );
